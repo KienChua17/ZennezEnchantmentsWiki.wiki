@@ -1,0 +1,16 @@
+### ZennezEnchantments
+
+- [[Home]]
+- [[Installation]]
+- [[Commands-and-Permissions]]
+- [[GUI-Shop-and-Books]]
+- [[Enchant-Configuration]]
+- [[Triggers]]
+- [[Effects]]
+- [[Targets-and-Conditions]]
+- [[Phase-2-Multi-Trigger-and-Charge]]
+- [[Examples]]
+- [[CelestCombat-Integration]]
+- [[Config-Reference]]
+- [[Folia-and-Paper]]
+- [[Troubleshooting]]

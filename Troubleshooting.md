@@ -1,0 +1,89 @@
+# Troubleshooting
+
+## Enchant không load
+
+Xem console:
+
+```text
+Failed to load enchant block '...'
+```
+
+Các lỗi thường gặp:
+
+- `triggers:` có item không phải map;
+- trigger type sai enum;
+- effect type sai enum;
+- trigger không có `effect` list;
+- enchant không có `trigger` hoặc `triggers`.
+
+## Enchant không kích hoạt
+
+Kiểm tra:
+
+1. Enchant có thực sự nằm trong PDC item không?
+2. Trigger scan đúng slot không?
+3. `chance` có > 0?
+4. Cooldown đang chạy?
+5. Trigger condition có pass?
+6. Effect condition có pass?
+7. Target có resolve được entity/block?
+8. Material/effect enum có viết đúng tên Bukkit?
+
+## ON_MOVE không chạy khi quay đầu
+
+Đúng thiết kế. `ON_MOVE` chỉ chạy khi đổi block X/Y/Z hoặc world, không chạy chỉ vì yaw/pitch thay đổi.
+
+## BITE_HOOK móc entity không chạy
+
+Đúng thiết kế. Chỉ state `CAUGHT_FISH` được tính.
+
+## Lifesteal hồi 0
+
+`PERCENT_DAMAGE_DEALT` cần context event là `EntityDamageEvent`. Nên dùng với `ON_HIT_PLAYER`, `ON_HIT_MOB` hoặc damage trigger phù hợp.
+
+## EXTEND_COMBAT_TAG không làm gì
+
+- kiểm tra CelestCombat có enabled;
+- kiểm tra build có API one-way phù hợp;
+- xem warning console;
+- không bật self-tag fallback nếu chưa test fork.
+
+## Charge mất sau reload
+
+Đúng implementation hiện tại. `/ze reload` gọi `charges.clear()`.
+
+## Vault cost không chạy
+
+Kiểm tra:
+
+- Vault đã load;
+- economy provider đã load;
+- `economy.require-vault-for-money-costs`;
+- player đủ balance.
+
+## Sách không ép được
+
+Kiểm tra:
+
+- kéo sách vào **player inventory**, không phải custom GUI;
+- đúng `applicable-items`;
+- không conflict;
+- đủ min player level;
+- đủ XP level;
+- đủ tiền;
+- level mới phải cao hơn level hiện có.
+
+## Material filter không hoạt động
+
+`PULL_NEARBY_ITEMS.materials` và `NO_SINK.surfaces` dùng `Material.matchMaterial`. Dùng tên Material Bukkit/Minecraft hợp lệ, ví dụ:
+
+```text
+LAVA
+WATER
+RAW_IRON
+DIAMOND
+```
+
+## SOUND / PARTICLE không chạy
+
+Tên enum sai sẽ bị bỏ qua. Dùng đúng tên `Sound` / `Particle` của API server đang chạy.
