@@ -1,6 +1,6 @@
 # ZennezEnchantments Wiki
 
-**Phiên bản tài liệu:** Phase 2 / plugin `1.1.0`  
+**Phiên bản tài liệu:** Phase 3 / plugin `1.2.1`  
 **Server target:** Paper `1.21.11`  
 **Java:** 21  
 **Folia:** hỗ trợ scheduler model của Folia/Paper  
@@ -26,6 +26,7 @@ ZennezEnchantments là engine custom enchant cấu hình bằng YAML. Enchant đ
 - [[Commands-and-Permissions]]
 - [[GUI-Shop-and-Books]]
 - [[Enchant-Configuration]]
+- [[Item-Modifiers]]
 - [[Triggers]]
 - [[Effects]]
 - [[Targets-and-Conditions]]

@@ -246,7 +246,39 @@ Chỉ hoạt động khi target resolve ra Player.
 
 Hoặc dùng `duration`.
 
-## NO_SINK
+## MOVEMENT_CONTROL
+
+### SURFACE_HOLD
+
+```yaml
+- type: MOVEMENT_CONTROL
+  mode: SURFACE_HOLD
+  surfaces: [LAVA, WATER]
+  axis: Y
+  hold-value: 0
+  target: "@Victim"
+```
+
+`SURFACE_HOLD` thay cho `NO_SINK`. Từ **1.2.1**, effect không còn là một lần `setVelocity(Y=0)`: nó cài/refresh controller chạy **mỗi tick trên EntityScheduler của player**. Khi giữ trục Y ở `0`, controller tạm giữ gravity của player ở trạng thái an toàn, clamp velocity Y âm về `0`, reset fall distance và sửa vị trí chân về đúng đỉnh cột liquid nếu vanilla physics đã kéo player xuống. Khi rời bề mặt, gravity cũ được khôi phục nguyên trạng.
+
+Controller có một khoảng grace ngắn để `ON_MOVE` không vừa kích hoạt xong đã tự hủy do event xảy ra đúng mép block. Không đặt block giả. Positive jump velocity không bị ép về 0, nên player vẫn có thể nhảy rời bề mặt.
+
+`axis` hỗ trợ `X`, `Y`, `Z`, `ALL`/`XYZ`. Lava/water walker nên dùng `Y`.
+
+### IMPULSE
+
+```yaml
+- type: MOVEMENT_CONTROL
+  mode: IMPULSE
+  offset: { x: 0, y: 2.0, z: 0 }
+  target: "@Victim"
+```
+
+`offset` là **độ lệch vị trí tính bằng block** và chỉ áp dụng một lần. Ví dụ `y: 2.0` đưa player lên đúng 2 block. `x`, `y`, `z` mặc định `0`; velocity hiện tại được giữ nguyên và nếu Y dương thì fall distance được reset. Không dùng Jump Boost/potion.
+
+### Backward compatibility: NO_SINK
+
+Config cũ vẫn chạy:
 
 ```yaml
 - type: NO_SINK
@@ -254,13 +286,7 @@ Hoặc dùng `duration`.
   target: "@Victim"
 ```
 
-Chỉ hoạt động với Player. Nếu player đang ở/nhô trên material thuộc `surfaces`:
-
-- set velocity Y = 0;
-- reset fall distance;
-- không đặt block.
-
-Nếu không khai báo surfaces, mặc định `LAVA` + `WATER`.
+Nội bộ nó được chuyển sang `MOVEMENT_CONTROL/SURFACE_HOLD`, `axis: Y`, `hold-value: 0`. Enchant mới nên dùng `MOVEMENT_CONTROL`.
 
 ## PULL_NEARBY_ITEMS
 
@@ -273,9 +299,12 @@ Nếu không khai báo surfaces, mặc định `LAVA` + `WATER`.
 ```
 
 - target phải là Player;
-- quét entity Item trong cube radius;
+- từ **1.2.1**, scan dùng `Player#getNearbyEntities(radius, radius, radius)` rồi lọc đúng entity `Item`, loại bỏ đường helper/predicate cũ và giúp debug số entity match rõ ràng;
+- `materials` được match với `ItemStack#getType()` của dropped item;
+- velocity được ghi trên `EntityScheduler` của chính từng Item;
+- lực kéo dùng vector tuyệt đối hướng về player + 10% carry velocity cũ, nên gravity cũ không còn lấn át `pull-speed`;
 - `materials` trống = kéo mọi dropped item;
-- item được set velocity hướng về player.
+- bật `general.save-debug-context: true` để console in số item match mỗi lần effect chạy.
 
 ## ADD_CHARGE
 

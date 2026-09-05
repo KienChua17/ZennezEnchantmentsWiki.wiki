@@ -5,6 +5,7 @@
 - [[Commands-and-Permissions]]
 - [[GUI-Shop-and-Books]]
 - [[Enchant-Configuration]]
+- [[Item-Modifiers]]
 - [[Triggers]]
 - [[Effects]]
 - [[Targets-and-Conditions]]

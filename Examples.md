@@ -44,8 +44,11 @@ lava-walker:
       chance: 100.0
       cooldown: 0.0
       effect:
-        - type: NO_SINK
+        - type: MOVEMENT_CONTROL
+          mode: SURFACE_HOLD
           surfaces: [LAVA, WATER]
+          axis: Y
+          hold-value: 0
           target: "@Victim"
 
     - type: FIRE
@@ -165,3 +168,26 @@ combat-lock:
 ```
 
 Xem [[CelestCombat-Integration]].
+
+
+## 7. Spring Step
+
+```yaml
+spring-step:
+  id: spring-step
+  display-name: "&aSpring Step"
+  max-level: 1
+  rarity: RARE
+  applicable-items: [BOOTS]
+  conflicts: []
+
+  triggers:
+    - type: JUMP
+      chance: 30.0
+      cooldown: 3.0
+      effect:
+        - type: MOVEMENT_CONTROL
+          mode: IMPULSE
+          offset: { x: 0, y: 2.0, z: 0 }
+          target: "@Victim"
+```

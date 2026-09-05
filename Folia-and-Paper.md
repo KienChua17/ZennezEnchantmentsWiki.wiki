@@ -2,7 +2,7 @@
 
 ## Target
 
-Source Phase 2 hiện khai báo:
+Source Phase 3 hiện khai báo:
 
 ```yaml
 api-version: '1.21.11'

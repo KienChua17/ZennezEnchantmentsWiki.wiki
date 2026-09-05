@@ -87,3 +87,35 @@ DIAMOND
 ## SOUND / PARTICLE không chạy
 
 Tên enum sai sẽ bị bỏ qua. Dùng đúng tên `Sound` / `Particle` của API server đang chạy.
+
+
+## Totem Stacker không stack được
+
+Kiểm tra:
+
+- enchant đã thực sự được ép lên item;
+- `item-modifiers.max-stack-size` nằm trong `1..99`;
+- item có component khác xung đột với max-stack-size hay không;
+- item cũ được tạo trước update có thể cần được rewrite/re-apply enchant để modifier được ghi vào ItemMeta.
+
+## Item restricted vẫn vào `/pv`
+
+GUI `/pv` dạng Inventory Bukkit bình thường sẽ bị chặn. Nếu plugin vault không dùng Inventory event mà tự serialize item trực tiếp từ một API/menu riêng, Zennez không thể bắt thao tác database nội bộ của plugin đó chỉ bằng Bukkit inventory listener.
+
+
+## PULL_NEARBY_ITEMS không hút item
+
+Bản **1.2.1** thay hẳn đường scan sang `Player#getNearbyEntities(...)`, lọc `Item` sau khi scan và set velocity tuyệt đối trên scheduler của từng item. Kiểm tra thêm:
+
+- target phải resolve thành Player;
+- `radius > 0`;
+- `pull-speed > 0`;
+- material trong `materials` phải đúng item rơi thực tế, ví dụ ore block khác `RAW_IRON`;
+- với `PASSIVE_TICK`, effect chỉ được gọi theo `general.passive-interval-ticks`;
+- bật `general.save-debug-context: true`: log `PULL_NEARBY_ITEMS ... matched=N` giúp phân biệt lỗi trigger (`không có log`) với lỗi filter (`matched=0`) và lỗi movement (`matched>0`).
+
+## Player vẫn chìm với NO_SINK / SURFACE_HOLD
+
+Dùng `MOVEMENT_CONTROL / SURFACE_HOLD` ở **1.2.1**. `NO_SINK` cũ vẫn được map sang controller mới để tương thích. Controller giờ giữ mỗi tick, tạm xử lý gravity khi đang đứng trên liquid, sửa feet Y về top surface khi đã bị chìm và restore gravity khi rời liquid.
+
+Nếu vẫn chìm, bật `general.save-debug-context` rồi kiểm tra enchant có thực sự nằm ở main/offhand/armor trong lúc `ON_MOVE` chạy.

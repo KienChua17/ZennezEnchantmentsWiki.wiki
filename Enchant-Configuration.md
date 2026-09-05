@@ -135,6 +135,19 @@ economy:
     villager-trade: true
 ```
 
+
+## Item Modifiers
+
+`item-modifiers:` nằm ngang hàng với `triggers:` và không cần sự kiện kích hoạt.
+
+```yaml
+item-modifiers:
+  max-stack-size: 3
+  block-container-storage: true
+```
+
+Nếu enchant chỉ có `item-modifiers`, có thể bỏ hoàn toàn `trigger:` / `triggers:`. Xem [[Item-Modifiers]].
+
 ## Root format
 
 Loader chấp nhận cả:
