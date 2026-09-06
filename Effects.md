@@ -273,7 +273,7 @@ Hoặc dùng `duration`.
 
 ## MOVEMENT_CONTROL
 
-### SURFACE_HOLD
+### SURFACE_HOLD — packet collision (1.3.1+)
 
 ```yaml
 - type: MOVEMENT_CONTROL
@@ -284,18 +284,18 @@ Hoặc dùng `duration`.
   target: "@Victim"
 ```
 
-Từ **1.3.0**, `SURFACE_HOLD` không còn scheduler teleport/gravity controller. Cơ chế mới học theo nguyên lý ổn định của lava-walker đơn giản: kiểm tra liquid ngay dưới chân từ `PlayerMoveEvent`, nhưng **không đổi liquid thành block rắn**. Khi player đang đi xuống xuyên qua mặt liquid, plugin chỉ clamp **đích Y** của chính move event lên mặt liquid và xóa Y velocity âm đúng lúc đó.
+Từ **1.3.1**, đường `axis: Y` + `hold-value: 0` mô phỏng nguyên lý **LiquidWalk/Jesus client-side** bằng fake block packet:
 
-Với `axis: Y` + `hold-value: 0`:
+1. World thật vẫn là `WATER`/`LAVA`.
+2. Chỉ player đang có enchant nhận fake `BARRIER` ở đúng các ô liquid giao với footprint dưới chân + một footprint dự đoán ngắn phía trước.
+3. Client coi các ô đó có collision rắn nên tự walk/sprint/jump bằng physics vanilla.
+4. Khi player đi khỏi, tháo enchant, teleport hoặc `/ze reload`, plugin gửi lại `BlockData` thật để restore.
 
-- X/Z không bị chỉnh → sprint/walk ngang giữ tốc độ vanilla;
-- Y dương không bị chỉnh → jump/launch thoát khỏi bề mặt bình thường;
-- không `setGravity(false)`;
-- không teleport player mỗi tick;
-- không đặt obsidian/frosted-ice/block giả;
-- `ON_MOVE` vẫn chỉ trigger khi đổi block, nhưng movement controller nhìn mọi move event để giữ mặt nước/lava mượt.
+Đường walker này **không** gọi `event.setTo`, không teleport mỗi tick, không `setGravity(false)` và không clamp Y velocity. Vì vậy jump Y dương và tốc độ X/Z không bị controller can thiệp. Packet được batch qua `Player#sendMultiBlockChange`; thế giới server không bị sửa.
 
-`axis` hỗ trợ `X`, `Y`, `Z`, `ALL`/`XYZ`. Lava/water walker nên dùng `Y`.
+Lưu ý kỹ thuật: vanilla protocol không có một BlockState vừa là `BARRIER` collision vừa giữ nguyên render `WATER/LAVA`. Vì vậy client có thể thấy một vài ô liquid ngay dưới chân bị thiếu render tạm thời. Controller chỉ fake footprint nhỏ thay vì carpet 3x3/5x5 để giảm hiện tượng này.
+
+`axis` vẫn hỗ trợ `X`, `Y`, `Z`, `ALL`/`XYZ`. Các mode hold-value khác 0 hoặc X/Z là opt-in velocity control; LiquidWalk nên dùng đúng `axis: Y`, `hold-value: 0`.
 
 ### IMPULSE
 
@@ -318,7 +318,7 @@ Config cũ vẫn chạy:
   target: "@Victim"
 ```
 
-Nội bộ nó được chuyển sang `MOVEMENT_CONTROL/SURFACE_HOLD`, `axis: Y`, `hold-value: 0`. Enchant mới nên dùng `MOVEMENT_CONTROL`.
+Nội bộ nó được chuyển sang `MOVEMENT_CONTROL/SURFACE_HOLD`, `axis: Y`, `hold-value: 0`, nên từ 1.3.1 cũng dùng packet collision. Enchant mới nên dùng `MOVEMENT_CONTROL`.
 
 ## PULL_NEARBY_ITEMS
 

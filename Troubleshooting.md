@@ -116,6 +116,12 @@ Bản **1.2.1** thay hẳn đường scan sang `Player#getNearbyEntities(...)`, 
 
 ## Player vẫn chìm với NO_SINK / SURFACE_HOLD
 
-Dùng bản **1.3.0+**. `NO_SINK` vẫn map sang `MOVEMENT_CONTROL/SURFACE_HOLD`, nhưng controller mới không tắt gravity và không teleport mỗi tick. Nó chỉ clamp destination Y khi player đang **đi xuống** xuyên mặt liquid; X/Z và jump Y dương được giữ nguyên.
+Dùng bản **1.3.1+**. Walker `axis: Y` + `hold-value: 0` dùng fake `BARRIER` packet riêng cho player, không còn clamp movement. Kiểm tra:
 
-Nếu vẫn chìm, bật `general.save-debug-context` rồi kiểm tra enchant có thực sự nằm ở main/offhand/armor trong lúc `ON_MOVE` chạy.
+- enchant có nằm ở main/offhand/armor khi `ON_MOVE` chạy;
+- trigger `chance: 100`, `cooldown: 0` trong lúc test;
+- `surfaces` có đúng `WATER`/`LAVA`;
+- plugin packet/anti-cheat khác có đang gửi block update hoặc correction packet sau Zennez hay không;
+- Grim/Vulcan có flag LiquidWalk/Fly không, vì anti-cheat server vẫn nhìn thấy world thật là liquid.
+
+Fake block chỉ tồn tại phía client enchant-holder; world thật không đổi.

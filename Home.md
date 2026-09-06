@@ -1,6 +1,6 @@
 # ZennezEnchantments Wiki
 
-**Phiên bản tài liệu:** Phase 3 / plugin `1.2.1`  
+**Phiên bản tài liệu:** Phase 3 / plugin `1.3.1`  
 **Server target:** Paper `1.21.11`  
 **Java:** 21  
 **Folia:** hỗ trợ scheduler model của Folia/Paper  
