@@ -21,6 +21,7 @@ fire-strike:
       money: 2000.0
 
   economy:
+    show-in-shop: true
     buy-price: 10000.0
     sell-price: 2500.0
     tinkerer-xp: 250
@@ -127,6 +128,7 @@ Chi phí thực tế nhân với **new level** sau khi ghép.
 
 ```yaml
 economy:
+  show-in-shop: true
   buy-price: 10000.0
   sell-price: 2500.0
   tinkerer-xp: 250
@@ -136,6 +138,16 @@ economy:
 ```
 
 
+## show-in-shop
+
+```yaml
+economy:
+  show-in-shop: false
+  buy-price: 15000.0
+```
+
+Mặc định `true`. `false` chỉ ẩn enchant khỏi `/ze shop`, `/ce`, `/customenchant`; không vô hiệu enchant và không loại nó khỏi Enchanting Table, Villager, event/custom give hoặc `/ze givebook`.
+
 ## Item Modifiers
 
 `item-modifiers:` nằm ngang hàng với `triggers:` và không cần sự kiện kích hoạt.
@@ -144,6 +156,7 @@ economy:
 item-modifiers:
   max-stack-size: 3
   block-container-storage: true
+  soulbound: false
 ```
 
 Nếu enchant chỉ có `item-modifiers`, có thể bỏ hoàn toàn `trigger:` / `triggers:`. Xem [[Item-Modifiers]].

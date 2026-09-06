@@ -24,12 +24,34 @@ Modes:
 - `FLAT`
 - `PERCENT_MAX_HEALTH`
 - `PERCENT_CURRENT_HEALTH`
+- `PERCENT_DAMAGE_TAKEN` — phản damage theo `%` sát thương thật của `EntityDamageEvent` hiện tại
 
 Công thức scale:
 
 ```text
 raw = base + per-level × (level - 1)
 ```
+
+### PERCENT_DAMAGE_TAKEN
+
+Dùng cho enchant phòng thủ kiểu gai:
+
+```yaml
+- type: DAMAGE
+  mode: PERCENT_DAMAGE_TAKEN
+  base: 15.0
+  per-level: 5.0
+  target: "@Attacker"
+```
+
+Công thức:
+
+```text
+percent = base + per-level × (level - 1)
+damage = event.getFinalDamage() × percent / 100
+```
+
+Khi dùng với `ON_TAKE_DAMAGE` và target `@Attacker`, damage phản lại được credit cho defender/owner của enchant.
 
 ## POTION_EFFECT
 
@@ -151,16 +173,19 @@ Cố định:
   target: "@Victim"
 ```
 
-Dynamic:
+Dynamic / scale theo level:
 
 ```yaml
 - type: EXPLOSION
-  power-base: 1.0
+  power-base: 3.0
+  per-level: 1.0
   power-scale-by: attacker_fall_speed
   power-scale-factor: 0.8
   break-blocks: false
   target: "@Victim"
 ```
+
+`per-level` cộng theo `level - 1` vào explosion power.
 
 Công thức:
 
@@ -259,9 +284,16 @@ Hoặc dùng `duration`.
   target: "@Victim"
 ```
 
-`SURFACE_HOLD` thay cho `NO_SINK`. Từ **1.2.1**, effect không còn là một lần `setVelocity(Y=0)`: nó cài/refresh controller chạy **mỗi tick trên EntityScheduler của player**. Khi giữ trục Y ở `0`, controller tạm giữ gravity của player ở trạng thái an toàn, clamp velocity Y âm về `0`, reset fall distance và sửa vị trí chân về đúng đỉnh cột liquid nếu vanilla physics đã kéo player xuống. Khi rời bề mặt, gravity cũ được khôi phục nguyên trạng.
+Từ **1.3.0**, `SURFACE_HOLD` không còn scheduler teleport/gravity controller. Cơ chế mới học theo nguyên lý ổn định của lava-walker đơn giản: kiểm tra liquid ngay dưới chân từ `PlayerMoveEvent`, nhưng **không đổi liquid thành block rắn**. Khi player đang đi xuống xuyên qua mặt liquid, plugin chỉ clamp **đích Y** của chính move event lên mặt liquid và xóa Y velocity âm đúng lúc đó.
 
-Controller có một khoảng grace ngắn để `ON_MOVE` không vừa kích hoạt xong đã tự hủy do event xảy ra đúng mép block. Không đặt block giả. Positive jump velocity không bị ép về 0, nên player vẫn có thể nhảy rời bề mặt.
+Với `axis: Y` + `hold-value: 0`:
+
+- X/Z không bị chỉnh → sprint/walk ngang giữ tốc độ vanilla;
+- Y dương không bị chỉnh → jump/launch thoát khỏi bề mặt bình thường;
+- không `setGravity(false)`;
+- không teleport player mỗi tick;
+- không đặt obsidian/frosted-ice/block giả;
+- `ON_MOVE` vẫn chỉ trigger khi đổi block, nhưng movement controller nhìn mọi move event để giữ mặt nước/lava mượt.
 
 `axis` hỗ trợ `X`, `Y`, `Z`, `ALL`/`XYZ`. Lava/water walker nên dùng `Y`.
 

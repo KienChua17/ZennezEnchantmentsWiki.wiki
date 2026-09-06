@@ -17,6 +17,7 @@ totem-stacker:
   item-modifiers:
     max-stack-size: 3
     block-container-storage: true
+    soulbound: true
 ```
 
 Enchant chỉ có `item-modifiers` **không bắt buộc phải có `trigger:` hoặc `triggers:`**.
@@ -89,3 +90,26 @@ Listener không hard-code tên container/plugin. Nó kiểm tra **inventory đí
 - lấy item restricted đã lỡ tồn tại trong container **ra ngoài** về player inventory/cursor.
 
 > API không thể ngăn một plugin bên thứ ba cố tình bypass Bukkit inventory events và ghi thẳng ItemStack vào database riêng của nó. Với GUI `/pv` thông thường, thao tác click/drag vào GUI vẫn bị chặn.
+
+
+## soulbound
+
+```yaml
+item-modifiers:
+  soulbound: true
+```
+
+Soulbound bind UUID owner vào PDC item khi enchant được ép/admin-enchant/enchanting-table.
+
+Hành vi:
+
+- item không xuất hiện trong death drops;
+- nếu `keepInventory` vốn đang tắt, plugin chỉ giữ soulbound ở **đúng slot PlayerInventory cũ**, còn item thường vẫn drop như bình thường;
+- manual drop bằng Q vẫn cho phép;
+- player khác không thể pickup item soulbound đã bind owner;
+- inventory click/drag của player khác trên item owner-bound bị cancel;
+- trigger Zennez không chạy nếu bằng cách nào đó player đang cầm/mặc soulbound của UUID khác.
+
+`block-container-storage` và `soulbound` là hai flag độc lập: soulbound không tự cấm owner bỏ item vào chest/container. Nếu muốn cả hai, bật cả hai.
+
+> Một plugin bên thứ ba có thể bypass hoàn toàn Bukkit events bằng cách serialize/ghi ItemStack thẳng vào database hoặc inventory nội bộ. Zennez chặn các đường Bukkit event thông thường, nhưng không thể can thiệp code nội bộ của plugin khác nếu nó không phát event.

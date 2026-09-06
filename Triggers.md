@@ -29,6 +29,7 @@ Các nhóm combat/action sau chủ yếu đọc enchant từ item main hand:
 - `ON_INTERACT`
 - `BITE_HOOK`
 - `DEATH`
+- `DEATH_ON_ARMOR`
 - `ON_BOW_SHOOT`
 - `ON_PROJECTILE_HIT`
 - `EAT`
@@ -58,7 +59,8 @@ Nếu cùng một enchant ID có trên nhiều slot, engine dùng **level cao nh
 | `ON_INTERACT` | Right click air/block |
 | `PASSIVE_TICK` | Chạy theo `general.passive-interval-ticks` |
 | `BITE_HOOK` | Chỉ `PlayerFishEvent.State.CAUGHT_FISH` |
-| `DEATH` | Player chết |
+| `DEATH` | Player chết — **main hand only** |
+| `DEATH_ON_ARMOR` | Player chết — chỉ scan 4 slot armor |
 | `EAT` | Consume item |
 | `ELYTRA_FLY` | Khi bắt đầu glide và lặp trong passive tick nếu vẫn gliding |
 | `EXPLOSION` | Player nhận damage do block/entity explosion |
@@ -105,4 +107,22 @@ Ví dụ hợp lệ:
   effect:
     - type: CANCEL_EVENT
       target: "@Victim"
+```
+
+
+## DEATH_ON_ARMOR
+
+`DEATH` cũ giữ nguyên hành vi main-hand-only. `DEATH_ON_ARMOR` là trigger riêng và chỉ quét 4 slot armor lúc `PlayerDeathEvent` xảy ra.
+
+```yaml
+triggers:
+  - type: DEATH_ON_ARMOR
+    chance: 100.0
+    cooldown: 0.0
+    effect:
+      - type: EXPLOSION
+        power-base: 3.0
+        per-level: 1.0
+        break-blocks: false
+        target: "@Victim"
 ```

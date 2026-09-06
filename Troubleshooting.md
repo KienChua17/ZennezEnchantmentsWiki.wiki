@@ -116,6 +116,6 @@ Bản **1.2.1** thay hẳn đường scan sang `Player#getNearbyEntities(...)`, 
 
 ## Player vẫn chìm với NO_SINK / SURFACE_HOLD
 
-Dùng `MOVEMENT_CONTROL / SURFACE_HOLD` ở **1.2.1**. `NO_SINK` cũ vẫn được map sang controller mới để tương thích. Controller giờ giữ mỗi tick, tạm xử lý gravity khi đang đứng trên liquid, sửa feet Y về top surface khi đã bị chìm và restore gravity khi rời liquid.
+Dùng bản **1.3.0+**. `NO_SINK` vẫn map sang `MOVEMENT_CONTROL/SURFACE_HOLD`, nhưng controller mới không tắt gravity và không teleport mỗi tick. Nó chỉ clamp destination Y khi player đang **đi xuống** xuyên mặt liquid; X/Z và jump Y dương được giữ nguyên.
 
 Nếu vẫn chìm, bật `general.save-debug-context` rồi kiểm tra enchant có thực sự nằm ở main/offhand/armor trong lúc `ON_MOVE` chạy.
