@@ -293,6 +293,8 @@ Từ **1.3.1**, đường `axis: Y` + `hold-value: 0` mô phỏng nguyên lý **
 
 Đường walker này **không** gọi `event.setTo`, không teleport mỗi tick, không `setGravity(false)` và không clamp Y velocity. Vì vậy jump Y dương và tốc độ X/Z không bị controller can thiệp. Packet được batch qua `Player#sendMultiBlockChange`; thế giới server không bị sửa.
 
+Từ **1.3.2**, khi packet walker thực sự đứng trên `LAVA`, controller cũng xóa `fireTicks`/visual fire mỗi tick. Lý do: fake block chỉ thay collision phía client, server vẫn thấy lava thật và có thể bật overlay cháy. Damage lava vẫn là cơ chế riêng; muốn miễn damage tiếp tục dùng trigger `FIRE` + `CANCEL_EVENT`. `CANCEL_EVENT` trên fire damage cũng chủ động extinguish victim để overlay không còn lưu sau event.
+
 Lưu ý kỹ thuật: vanilla protocol không có một BlockState vừa là `BARRIER` collision vừa giữ nguyên render `WATER/LAVA`. Vì vậy client có thể thấy một vài ô liquid ngay dưới chân bị thiếu render tạm thời. Controller chỉ fake footprint nhỏ thay vì carpet 3x3/5x5 để giảm hiện tượng này.
 
 `axis` vẫn hỗ trợ `X`, `Y`, `Z`, `ALL`/`XYZ`. Các mode hold-value khác 0 hoặc X/Z là opt-in velocity control; LiquidWalk nên dùng đúng `axis: Y`, `hold-value: 0`.

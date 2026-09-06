@@ -155,6 +155,7 @@ Mặc định `true`. `false` chỉ ẩn enchant khỏi `/ze shop`, `/ce`, `/cus
 ```yaml
 item-modifiers:
   max-stack-size: 3
+  max-total-in-inventory: 9
   block-container-storage: true
   soulbound: false
 ```

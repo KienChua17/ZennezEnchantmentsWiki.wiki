@@ -125,3 +125,19 @@ Dùng bản **1.3.1+**. Walker `axis: Y` + `hold-value: 0` dùng fake `BARRIER` 
 - Grim/Vulcan có flag LiquidWalk/Fly không, vì anti-cheat server vẫn nhìn thấy world thật là liquid.
 
 Fake block chỉ tồn tại phía client enchant-holder; world thật không đổi.
+
+
+## Lava Walker không mất overlay lửa
+
+Từ `1.3.2`, packet `SURFACE_HOLD` trên `LAVA` clear `fireTicks` và visual fire trong lúc player đang thật sự ở footprint lava. Ngoài ra `FIRE + CANCEL_EVENT` cũng extinguish victim ngay khi hủy fire/lava damage.
+
+Nếu vẫn thấy overlay:
+
+- xác nhận đang chạy jar/source `1.3.2+`;
+- kiểm tra plugin khác có set lại `fireTicks`/visual fire sau Zennez không;
+- kiểm tra enchant walker vẫn active và fake floor đang được arm;
+- `CANCEL_EVENT` chỉ miễn damage nếu trigger `FIRE` thật sự kích hoạt (`chance: 100`, `cooldown: 0` khi test).
+
+## max-total-in-inventory không chặn /give ngay lập tức
+
+Paper 1.21.11 có `PlayerInventorySlotChangeEvent`, nên `/give` và phần lớn API direct-add được phát hiện ngay khi slot PlayerInventory thay đổi. Zennez vẫn chạy safety reconciliation trên EntityScheduler mỗi `20 ticks`; nếu plugin khác bypass cả slot-change event thì phần dư có thể tồn tại tối đa khoảng 1 giây trước khi bị drop. Pickup và drag/drop enchant được xử lý theo event riêng.

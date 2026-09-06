@@ -16,6 +16,7 @@ totem-stacker:
 
   item-modifiers:
     max-stack-size: 3
+    max-total-in-inventory: 9
     block-container-storage: true
     soulbound: true
 ```
@@ -44,6 +45,41 @@ Paper 1.21.x giới hạn custom max stack trong khoảng `1..99`.
 ```
 
 được thay bằng giá trị `max-stack-size` trên custom enchant book.
+
+## max-total-in-inventory
+
+```yaml
+item-modifiers:
+  max-total-in-inventory: 9
+```
+
+Giới hạn **tổng amount của item mang đúng enchant ID này** trong toàn bộ `PlayerInventory`, không phụ thuộc item được chia thành bao nhiêu stack.
+
+Ví dụ `max-total-in-inventory: 9`:
+
+- đang có 8, nhặt thêm 1 -> nhận đủ thành 9;
+- đang có 9, nhặt thêm 1 -> item thứ 10 vẫn nằm/rơi ngoài đất;
+- đang có 8, nhặt stack 3 -> nhận đúng 1, còn 2 ở mặt đất;
+- đang có 9 item thường và ép enchant giới hạn lên item thứ 10 -> enchant vẫn ép thành công, nhưng item vừa vượt ngưỡng được thả ra đất;
+- `max-stack-size` và `max-total-in-inventory` độc lập: ví dụ stack tối đa 3, tổng tối đa 9 = tối đa 3 stack x 3.
+
+Enforcement gồm 2 lớp:
+
+1. **Event-driven** cho pickup, click/drag inventory, craft và thao tác ép enchant để xử lý ngay.
+2. **Paper `PlayerInventorySlotChangeEvent`** bắt thay đổi slot player (kể cả nhiều đường `/give`/API direct write), cộng thêm **safety reconciliation mỗi 20 ticks** trên `EntityScheduler` nếu plugin khác bypass event.
+
+Phần overflow luôn bị **remove đúng amount dư khỏi PlayerInventory rồi drop tại chân player**, không bị xóa. Với pickup stack ngoài đất, plugin nhận đúng phần còn chỗ dưới cap và để phần dư tiếp tục nằm trên mặt đất.
+
+Nếu một ItemStack mang nhiều enchant đều có `max-total-in-inventory`, stack đó được tính vào **từng limit tương ứng**. Khi cần drop overflow, plugin loại lượng tối thiểu cần thiết để tất cả giới hạn còn lại hợp lệ.
+
+### Placeholder description
+
+Có thể dùng:
+
+```text
+%max_total%
+%max_total_in_inventory%
+```
 
 ## block-container-storage
 
